@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calling History Report</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e3a8a;
+      --accent: #7c3aed;
+      --success: #059669;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .header-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #6d28d9 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-banner h1 {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px;
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 22px;
+    }
+
+    .datetime-highlight {
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .dt-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+
+    .dt-box input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #93c5fd;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 7px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .form-group textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    .save-btn {
+      margin-top: 22px;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #ffffff;
+      border: none;
+      padding: 14px 32px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.4);
+    }
+
+    .toast {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .history-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .history-top-bar h2 {
+      font-size: 18px;
+      color: #1e293b;
+    }
+
+    .btn-small {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-csv {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .btn-csv:hover {
+      background: #047857;
+    }
+
+    .btn-pdf {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-pdf:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .date-group-card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .date-group-header {
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      padding: 14px 20px;
+      border-bottom: 1.5px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .date-badge {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .count-pill {
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .date-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      border-bottom: 2px solid #cbd5e1;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cat-Powerpack { background: #dbeafe; color: #1e40af; }
+    .cat-Valve { background: #fae8ff; color: #86198f; }
+    .cat-Motor { background: #fef3c7; color: #92400e; }
+    .cat-Pump { background: #dcfce7; color: #166534; }
+
+    .filter-bar {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .filter-item {
+      display: flex;
+      flex-direction: column;
+      min-width: 210px;
+      flex: 1;
+    }
+
+    .filter-item label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-item input,
+    .filter-item select {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #94a3b8;
+      font-size: 14px;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .reset-btn {
+      padding: 10px 22px;
+      background: #ffffff;
+      color: #dc2626;
+      border: 2px solid #dc2626;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      height: 42px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-icon-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .kpi-info h4 {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .kpi-info .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .th-icon-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: #64748b;
+      font-weight: 600;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    #printArea {
+      display: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header-banner no-print">
+    <h1>Calling History Report</h1>
+    <div class="tabs-nav">
+      <button type="button" class="tab-btn active" id="btnTabNew" onclick="switchTab('newReport', this)">New Report</button>
+      <button type="button" class="tab-btn" id="btnTabHistory" onclick="switchTab('history', this)">History</button>
+      <button type="button" class="tab-btn" id="btnTabAnalytics" onclick="switchTab('analytics', this)">Analytics</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: NEW REPORT -->
+  <div id="tab-newReport" class="tab-panel active">
+    <div class="card">
+      <form id="reportForm">
+        <div class="datetime-highlight">
+          <div class="dt-box">
+            <label>Date</label>
+            <input type="text" id="autoDate" readonly />
+          </div>
+          <div class="dt-box">
+            <label>Time</label>
+            <input type="text" id="autoTime" readonly />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Customer *</label>
+            <input type="text" id="customerInput" placeholder="Enter customer name" required />
+          </div>
+
+          <div class="form-group">
+            <label>Sales Person *</label>
+            <select id="salesPersonInput" required>
+              <option value="">-- Select Sales Person --</option>
+              <option value="THPL AMMAR">THPL AMMAR</option>
+              <option value="THPL MURTUZA">THPL MURTUZA</option>
+              <option value="THPL SHABBIR">THPL SHABBIR</option>
+              <option value="THPL ROSHNI">THPL ROSHNI</option>
+              <option value="THPL SILVINA">THPL SILVINA</option>
+              <option value="THPL PRIYANKA">THPL PRIYANKA</option>
+              <option value="THPL SAMIKSHA">THPL SAMIKSHA</option>
+              <option value="THPL NISHANT">THPL NISHANT</option>
+              <option value="THPL ABHISHEK">THPL ABHISHEK</option>
+              <option value="THPL SANA">THPL SANA</option>
+              <option value="THPL SHRADHA">THPL SHRADHA</option>
+              <option value="THPL KAJAL">THPL KAJAL</option>
+              <option value="THPL ZUBIN">THPL ZUBIN</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Product Category *</label>
+            <select id="categoryInput" required>
+              <option value="">-- Select Product Category --</option>
+              <option value="Powerpack">Powerpack</option>
+              <option value="Valve">Valve</option>
+              <option value="Motor">Motor</option>
+              <option value="Pump">Pump</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Product Name *</label>
+            <input type="text" id="productNameInput" placeholder="Enter product name / model" required />
+          </div>
+
+          <div class="form-group full-width">
+            <label>Issue *</label>
+            <textarea id="issueInput" placeholder="Describe the issue..." required></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label>How to Solve It *</label>
+            <textarea id="solveInput" placeholder="Describe how it was solved..." required></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="save-btn">Save Report</button>
+        <div id="saveToast" class="toast">Report saved successfully!</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB 2: HISTORY -->
+  <div id="tab-history" class="tab-panel">
+    <div class="history-top-bar no-print">
+      <h2>Date-Wise Calling History</h2>
+      <button type="button" class="btn-small btn-csv" onclick="downloadAllCSV()">Download All CSV</button>
+    </div>
+    <div id="historyContainer"></div>
+  </div>
+
+  <!-- TAB 3: ANALYTICS -->
+  <div id="tab-analytics" class="tab-panel">
+    <div class="card">
+      <div class="filter-bar">
+        <div class="filter-item">
+          <label>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            Select Date
+          </label>
+          <input type="date" id="analyticsDateFilter" onchange="renderAnalytics()" />
+        </div>
+
+        <div class="filter-item">
+          <label>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            Working Hours (10:00 AM - 07:00 PM)
+          </label>
+          <select id="analyticsTimeFilter" onchange="renderAnalytics()">
+            <option value="ALL">All Working Hours (10:00 AM - 07:00 PM)</option>
+            <option value="10">10:00 AM - 11:00 AM</option>
+            <option value="11">11:00 AM - 12:00 PM</option>
+            <option value="12">12:00 PM - 01:00 PM</option>
+            <option value="13">01:00 PM - 02:00 PM</option>
+            <option value="14">02:00 PM - 03:00 PM</option>
+            <option value="15">03:00 PM - 04:00 PM</option>
+            <option value="16">04:00 PM - 05:00 PM</option>
+            <option value="17">05:00 PM - 06:00 PM</option>
+            <option value="18">06:00 PM - 07:00 PM</option>
+          </select>
+        </div>
+
+        <button type="button" class="reset-btn" onclick="resetAnalyticsFilters()">Reset</button>
+      </div>
+
+      <div class="kpi-grid" id="analyticsKpis"></div>
+
+      <h3 style="margin-bottom: 12px; color: #1e293b; font-size: 16px;">Sales Person &amp; Product Category Call Summary</h3>
+      <div class="table-responsive" style="margin-bottom: 28px; border: 1px solid #cbd5e1; border-radius: 12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Sales Person</th>
+              <th><span class="th-icon-header" id="thPowerpack"></span></th>
+              <th><span class="th-icon-header" id="thValve"></span></th>
+              <th><span class="th-icon-header" id="thMotor"></span></th>
+              <th><span class="th-icon-header" id="thPump"></span></th>
+              <th>Total Calls</th>
+            </tr>
+          </thead>
+          <tbody id="analyticsMatrixBody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-bottom: 12px; color: #1e293b; font-size: 16px;">Matching Call History Details</h3>
+      <div id="analyticsDetailsContainer"></div>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+  var SALES_PERSONS = [
+    "THPL AMMAR", "THPL MURTUZA", "THPL SHABBIR", "THPL ROSHNI",
+    "THPL SILVINA", "THPL PRIYANKA", "THPL SAMIKSHA", "THPL NISHANT",
+    "THPL ABHISHEK", "THPL SANA", "THPL SHRADHA", "THPL KAJAL", "THPL ZUBIN"
+  ];
+
+  function getProductIllustration(type, size) {
+    if (type === 'Powerpack') {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="8" y="34" width="48" height="22" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>' +
+        '<rect x="6" y="31" width="52" height="4" rx="1.5" fill="#64748b"/>' +
+        '<rect x="13" y="12" width="18" height="19" rx="3" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2"/>' +
+        '<line x1="16" y1="15" x2="16" y2="28" stroke="#93c5fd" stroke-width="1.2"/>' +
+        '<line x1="20" y1="15" x2="20" y2="28" stroke="#93c5fd" stroke-width="1.2"/>' +
+        '<line x1="24" y1="15" x2="24" y2="28" stroke="#93c5fd" stroke-width="1.2"/>' +
+        '<line x1="28" y1="15" x2="28" y2="28" stroke="#93c5fd" stroke-width="1.2"/>' +
+        '<rect x="35" y="19" width="14" height="12" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>' +
+        '<circle cx="42" cy="11" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>' +
+        '<line x1="42" y1="11" x2="45" y2="8" stroke="#dc2626" stroke-width="1.4"/>' +
+        '<line x1="42" y1="16" x2="42" y2="19" stroke="#475569" stroke-width="1.5"/>' +
+      '</svg>';
+    }
+    if (type === 'Valve') {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="20" y="21" width="24" height="22" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.4"/>' +
+        '<circle cx="27" cy="30" r="2.2" fill="#cbd5e1"/>' +
+        '<circle cx="37" cy="30" r="2.2" fill="#cbd5e1"/>' +
+        '<circle cx="32" cy="37" r="2.2" fill="#cbd5e1"/>' +
+        '<rect x="5" y="24" width="15" height="17" rx="3" fill="#0f172a" stroke="#d97706" stroke-width="1.4"/>' +
+        '<rect x="44" y="24" width="15" height="17" rx="3" fill="#0f172a" stroke="#d97706" stroke-width="1.4"/>' +
+        '<rect x="9" y="16" width="8" height="8" rx="1.5" fill="#475569"/>' +
+        '<rect x="47" y="16" width="8" height="8" rx="1.5" fill="#475569"/>' +
+        '<rect x="17" y="44" width="30" height="5" rx="1.5" fill="#94a3b8"/>' +
+      '</svg>';
+    }
+    if (type === 'Motor') {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="16" y="18" width="24" height="28" rx="3" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.5"/>' +
+        '<line x1="22" y1="18" x2="22" y2="46" stroke="#7dd3fc" stroke-width="1.2"/>' +
+        '<line x1="34" y1="18" x2="34" y2="46" stroke="#7dd3fc" stroke-width="1.2"/>' +
+        '<rect x="40" y="13" width="6" height="38" rx="2" fill="#64748b" stroke="#334155" stroke-width="1.3"/>' +
+        '<rect x="46" y="27" width="13" height="10" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>' +
+        '<line x1="48" y1="30" x2="58" y2="30" stroke="#475569" stroke-width="1"/>' +
+        '<line x1="48" y1="34" x2="58" y2="34" stroke="#475569" stroke-width="1"/>' +
+      '</svg>';
+    }
+    if (type === 'Pump') {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="13" y="18" width="24" height="28" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>' +
+        '<circle cx="25" cy="26" r="5.5" fill="none" stroke="#475569" stroke-width="1.4"/>' +
+        '<circle cx="25" cy="38" r="5.5" fill="none" stroke="#475569" stroke-width="1.4"/>' +
+        '<rect x="37" y="14" width="7" height="36" rx="2" fill="#64748b" stroke="#334155" stroke-width="1.3"/>' +
+        '<rect x="44" y="28" width="14" height="8" rx="1.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>' +
+        '<rect x="47" y="27" width="8" height="2.5" fill="#334155"/>' +
+      '</svg>';
+    }
+    return '';
+  }
+
+  var records = [];
+  try {
+    var stored = localStorage.getItem('thplCallingReports_v1');
+    if (stored) {
+      records = JSON.parse(stored) || [];
+    }
+  } catch (e) {
+    records = [];
+  }
+
+  function saveRecords() {
+    try {
+      localStorage.setItem('thplCallingReports_v1', JSON.stringify(records));
+    } catch (e) {
+      alert('Storage warning: Could not save to browser local storage.');
+    }
+  }
+
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function formatDateDDMMYYYY(dateObj) {
+    return pad2(dateObj.getDate()) + '-' + pad2(dateObj.getMonth() + 1) + '-' + dateObj.getFullYear();
+  }
+
+  function formatDateISO(dateObj) {
+    return dateObj.getFullYear() + '-' + pad2(dateObj.getMonth() + 1) + '-' + pad2(dateObj.getDate());
+  }
+
+  function formatTime12Hour(dateObj) {
+    var hours = dateObj.getHours();
+    var minutes = pad2(dateObj.getMinutes());
+    var seconds = pad2(dateObj.getSeconds());
+    var ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    return pad2(hours) + ':' + minutes + ':' + seconds + ' ' + ampm;
+  }
+
+  function updateLiveClock() {
+    var now = new Date();
+    var dEl = document.getElementById('autoDate');
+    var tEl = document.getElementById('autoTime');
+    if (dEl) dEl.value = formatDateDDMMYYYY(now);
+    if (tEl) tEl.value = formatTime12Hour(now);
+  }
+
+  function switchTab(tabName, btnEl) {
+    var panels = document.querySelectorAll('.tab-panel');
+    for (var i = 0; i < panels.length; i++) {
+      panels[i].classList.remove('active');
+    }
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].classList.remove('active');
+    }
+    var target = document.getElementById('tab-' + tabName);
+    if (target) target.classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+
+    if (tabName === 'history') renderHistory();
+    if (tabName === 'analytics') renderAnalytics();
+  }
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>'"]/g, function(tag) {
+      var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' };
+      return map[tag];
+    });
+  }
+
+  function deleteEntry(id) {
+    if (confirm('Kya aap is entry ko delete karna chahte hain?')) {
+      records = records.filter(function(r) { return r.id !== id; });
+      saveRecords();
+      renderHistory();
+      renderAnalytics();
+    }
+  }
+
+  function renderHistory() {
+    var container = document.getElementById('historyContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    if (records.length === 0) {
+      container.innerHTML = '<div class="empty-state">Abhi tak koi report save nahi hui hai. "New Report" tab mein jakar entry add karein.</div>';
+      return;
+    }
+
+    var grouped = {};
+    records.forEach(function(rec) {
+      if (!grouped[rec.date]) grouped[rec.date] = [];
+      grouped[rec.date].push(rec);
+    });
+
+    var dates = Object.keys(grouped).reverse();
+
+    dates.forEach(function(dateKey) {
+      var items = grouped[dateKey];
+      var rowsHtml = items.map(function(item) {
+        return '<tr>' +
+          '<td style="white-space:nowrap; font-weight:600;">' + escapeHTML(item.time) + '</td>' +
+          '<td style="font-weight:600;">' + escapeHTML(item.customer) + '</td>' +
+          '<td>' + escapeHTML(item.salesPerson) + '</td>' +
+          '<td><span class="cat-tag cat-' + escapeHTML(item.category) + '">' + escapeHTML(item.category) + '</span></td>' +
+          '<td>' + escapeHTML(item.productName) + '</td>' +
+          '<td>' + escapeHTML(item.issue) + '</td>' +
+          '<td>' + escapeHTML(item.solve) + '</td>' +
+          '<td class="no-print"><button type="button" class="btn-del" onclick="deleteEntry(' + item.id + ')">Delete</button></td>' +
+        '</tr>';
+      }).join('');
+
+      var card = document.createElement('div');
+      card.className = 'date-group-card';
+      card.innerHTML =
+        '<div class="date-group-header">' +
+          '<div class="date-badge">' +
+            '<span>Date: ' + escapeHTML(dateKey) + '</span>' +
+            '<span class="count-pill">' + items.length + ' Calls</span>' +
+          '</div>' +
+          '<div class="date-actions no-print">' +
+            '<button type="button" class="btn-small btn-csv" onclick="downloadDateCSV(\'' + dateKey + '\')">Download CSV</button>' +
+            '<button type="button" class="btn-small btn-pdf" onclick="printDateReport(\'' + dateKey + '\')">Print / PDF</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="table-responsive">' +
+          '<table>' +
+            '<thead>' +
+              '<tr>' +
+                '<th>Time</th>' +
+                '<th>Customer</th>' +
+                '<th>Sales Person</th>' +
+                '<th>Product Category</th>' +
+                '<th>Product Name</th>' +
+                '<th>Issue</th>' +
+                '<th>How to Solve It</th>' +
+                '<th class="no-print">Action</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>' +
+        '</div>';
+      container.appendChild(card);
+    });
+  }
+
+  function generateCSVContent(list) {
+    var headers = ['Date', 'Time', 'Customer', 'Sales Person', 'Product Category', 'Product Name', 'Issue', 'How to Solve It'];
+    var lines = [headers.join(',')];
+    list.forEach(function(r) {
+      var row = [
+        '"' + r.date + '"',
+        '"' + r.time + '"',
+        '"' + String(r.customer).replace(/"/g, '""') + '"',
+        '"' + String(r.salesPerson).replace(/"/g, '""') + '"',
+        '"' + String(r.category).replace(/"/g, '""') + '"',
+        '"' + String(r.productName).replace(/"/g, '""') + '"',
+        '"' + String(r.issue).replace(/"/g, '""') + '"',
+        '"' + String(r.solve).replace(/"/g, '""') + '"'
+      ];
+      lines.push(row.join(','));
+    });
+    return lines.join('\n');
+  }
+
+  function triggerCSVDownload(csvStr, fileName) {
+    var blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadDateCSV(dateKey) {
+    var filtered = records.filter(function(r) { return r.date === dateKey; });
+    if (!filtered.length) return;
+    triggerCSVDownload(generateCSVContent(filtered), 'Calling_Report_' + dateKey + '.csv');
+  }
+
+  function downloadAllCSV() {
+    if (!records.length) {
+      alert('Download karne ke liye koi data nahi hai.');
+      return;
+    }
+    triggerCSVDownload(generateCSVContent(records), 'Calling_History_All_' + formatDateDDMMYYYY(new Date()) + '.csv');
+  }
+
+  function printDateReport(dateKey) {
+    var filtered = records.filter(function(r) { return r.date === dateKey; });
+    if (!filtered.length) return;
+
+    var rowsHtml = filtered.map(function(item) {
+      return '<tr>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + escapeHTML(item.time) + '</td>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + escapeHTML(item.customer) + '</td>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + escapeHTML(item.salesPerson) + '</td>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + escapeHTML(item.category) + '</td>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + escapeHTML(item.productName) + '</td>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + escapeHTML(item.issue) + '</td>' +
+        '<td style="border:1px solid #94a3b8; padding:8px;">' + escapeHTML(item.solve) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    var printArea = document.getElementById('printArea');
+    printArea.innerHTML =
+      '<div style="padding: 15px; font-family: sans-serif;">' +
+        '<h2 style="color:#1e3a8a; margin-bottom:4px;">Calling History Report</h2>' +
+        '<p style="font-weight:700; margin-bottom:14px;">Date: ' + escapeHTML(dateKey) + ' | Total Calls: ' + filtered.length + '</p>' +
+        '<table style="width:100%; border-collapse:collapse; font-size:13px;">' +
+          '<thead>' +
+            '<tr style="background:#f1f5f9;">' +
+              '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Time</th>' +
+              '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Customer</th>' +
+              '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Sales Person</th>' +
+              '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Product Category</th>' +
+              '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Product Name</th>' +
+              '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">Issue</th>' +
+              '<th style="border:1px solid #94a3b8; padding:8px; text-align:left;">How to Solve It</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>';
+    window.print();
+  }
+
+  function resetAnalyticsFilters() {
+    document.getElementById('analyticsDateFilter').value = '';
+    document.getElementById('analyticsTimeFilter').value = 'ALL';
+    renderAnalytics();
+  }
+
+  function renderAnalytics() {
+    document.getElementById('thPowerpack').innerHTML = getProductIllustration('Powerpack', 30) + ' Powerpack';
+    document.getElementById('thValve').innerHTML = getProductIllustration('Valve', 30) + ' Valve';
+    document.getElementById('thMotor').innerHTML = getProductIllustration('Motor', 30) + ' Motor';
+    document.getElementById('thPump').innerHTML = getProductIllustration('Pump', 30) + ' Pump';
+
+    var selectedDate = document.getElementById('analyticsDateFilter').value;
+    var selectedHour = document.getElementById('analyticsTimeFilter').value;
+
+    var filtered = records.filter(function(r) {
+      if (selectedDate && r.isoDate !== selectedDate) return false;
+      if (selectedHour !== 'ALL') {
+        var h = parseInt(selectedHour, 10);
+        if (r.hour24 !== h) return false;
+      }
+      return true;
+    });
+
+    var powerpackCount = 0, valveCount = 0, motorCount = 0, pumpCount = 0;
+    filtered.forEach(function(r) {
+      if (r.category === 'Powerpack') powerpackCount++;
+      else if (r.category === 'Valve') valveCount++;
+      else if (r.category === 'Motor') motorCount++;
+      else if (r.category === 'Pump') pumpCount++;
+    });
+
+    document.getElementById('analyticsKpis').innerHTML =
+      '<div class="kpi-card">' +
+        '<div class="kpi-icon-wrap" style="background:#dbeafe; border-color:#93c5fd;">' +
+          '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2.2">' +
+            '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>' +
+          '</svg>' +
+        '</div>' +
+        '<div class="kpi-info">' +
+          '<h4>Total Calls</h4>' +
+          '<div class="kpi-val">' + filtered.length + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="kpi-card">' +
+        '<div class="kpi-icon-wrap">' + getProductIllustration('Powerpack', 42) + '</div>' +
+        '<div class="kpi-info"><h4>Powerpack</h4><div class="kpi-val">' + powerpackCount + '</div></div>' +
+      '</div>' +
+      '<div class="kpi-card">' +
+        '<div class="kpi-icon-wrap">' + getProductIllustration('Valve', 42) + '</div>' +
+        '<div class="kpi-info"><h4>Valve</h4><div class="kpi-val">' + valveCount + '</div></div>' +
+      '</div>' +
+      '<div class="kpi-card">' +
+        '<div class="kpi-icon-wrap">' + getProductIllustration('Motor', 42) + '</div>' +
+        '<div class="kpi-info"><h4>Motor</h4><div class="kpi-val">' + motorCount + '</div></div>' +
+      '</div>' +
+      '<div class="kpi-card">' +
+        '<div class="kpi-icon-wrap">' + getProductIllustration('Pump', 42) + '</div>' +
+        '<div class="kpi-info"><h4>Pump</h4><div class="kpi-val">' + pumpCount + '</div></div>' +
+      '</div>';
+
+    var matrixBody = document.getElementById('analyticsMatrixBody');
+    matrixBody.innerHTML = SALES_PERSONS.map(function(sp) {
+      var spCalls = filtered.filter(function(r) { return r.salesPerson === sp; });
+      var pPack = spCalls.filter(function(r) { return r.category === 'Powerpack'; }).length;
+      var vlv = spCalls.filter(function(r) { return r.category === 'Valve'; }).length;
+      var mtr = spCalls.filter(function(r) { return r.category === 'Motor'; }).length;
+      var pmp = spCalls.filter(function(r) { return r.category === 'Pump'; }).length;
+      var tot = spCalls.length;
+
+      return '<tr>' +
+        '<td style="font-weight:700; color:#1e293b;">' + sp + '</td>' +
+        '<td>' + pPack + '</td>' +
+        '<td>' + vlv + '</td>' +
+        '<td>' + mtr + '</td>' +
+        '<td>' + pmp + '</td>' +
+        '<td style="font-weight:800; color:#2563eb;">' + tot + '</td>' +
+      '</tr>';
+    }).join('');
+
+    var detailsContainer = document.getElementById('analyticsDetailsContainer');
+    if (filtered.length === 0) {
+      detailsContainer.innerHTML = '<div class="empty-state">Is selected Date / Time slot mein koi call record nahi mila.</div>';
+      return;
+    }
+
+    var detailRows = filtered.map(function(item) {
+      return '<tr>' +
+        '<td style="white-space:nowrap;">' + escapeHTML(item.date) + '</td>' +
+        '<td style="white-space:nowrap; font-weight:600;">' + escapeHTML(item.time) + '</td>' +
+        '<td style="font-weight:600;">' + escapeHTML(item.customer) + '</td>' +
+        '<td>' + escapeHTML(item.salesPerson) + '</td>' +
+        '<td><span class="cat-tag cat-' + escapeHTML(item.category) + '">' + escapeHTML(item.category) + '</span></td>' +
+        '<td>' + escapeHTML(item.productName) + '</td>' +
+        '<td>' + escapeHTML(item.issue) + '</td>' +
+        '<td>' + escapeHTML(item.solve) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    detailsContainer.innerHTML =
+      '<div class="table-responsive" style="border: 1px solid #cbd5e1; border-radius: 12px;">' +
+        '<table>' +
+          '<thead>' +
+            '<tr>' +
+              '<th>Date</th>' +
+              '<th>Time</th>' +
+              '<th>Customer</th>' +
+              '<th>Sales Person</th>' +
+              '<th>Product Category</th>' +
+              '<th>Product Name</th>' +
+              '<th>Issue</th>' +
+              '<th>How to Solve It</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + detailRows + '</tbody>' +
+        '</table>' +
+      '</div>';
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+
+    var form = document.getElementById('reportForm');
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var now = new Date();
+
+        var newEntry = {
+          id: Date.now(),
+          date: formatDateDDMMYYYY(now),
+          isoDate: formatDateISO(now),
+          hour24: now.getHours(),
+          time: formatTime12Hour(now),
+          customer: document.getElementById('customerInput').value.trim(),
+          salesPerson: document.getElementById('salesPersonInput').value,
+          category: document.getElementById('categoryInput').value,
+          productName: document.getElementById('productNameInput').value.trim(),
+          issue: document.getElementById('issueInput').value.trim(),
+          solve: document.getElementById('solveInput').value.trim()
+        };
+
+        records.push(newEntry);
+        saveRecords();
+
+        document.getElementById('customerInput').value = '';
+        document.getElementById('salesPersonInput').value = '';
+        document.getElementById('categoryInput').value = '';
+        document.getElementById('productNameInput').value = '';
+        document.getElementById('issueInput').value = '';
+        document.getElementById('solveInput').value = '';
+
+        var toast = document.getElementById('saveToast');
+        if (toast) {
+          toast.style.display = 'block';
+          setTimeout(function() {
+            toast.style.display = 'none';
+          }, 2500);
+        }
+      });
+    }
+  });
+</script>
+
+</body>
+</html>
